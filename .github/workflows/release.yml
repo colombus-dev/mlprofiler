@@ -31,11 +31,10 @@ jobs:
 
       - name: Generate tags
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ${{ env.IMAGE_PREFIX }}/mlprofiler
           tags: |
-            type=raw,value=latest
             type=sha,prefix=,format=short
             type=semver,pattern={{version}}
 

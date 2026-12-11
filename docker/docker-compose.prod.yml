@@ -1,10 +1,11 @@
 services:
   mlprofiler_api:
-    image: ghcr.io/colombus-dev/mlprofiler:latest
+    image: ghcr.io/colombus-dev/mlprofiler:${MLPROFILER_TAG:-latest}
     restart: unless-stopped
     labels:
       wud.watch: "true"
       wud.watch.digest: "true"
+      wud.trigger.exclude: "${MLPROFILER_TAG:+docker.auto}"
     environment:
       VESPUCCI_PARSER_API_URL_PREFIX: http://vespucci_parser_api:1701
       VLLM_FORCE: "${VLLM_FORCE:-0}"
