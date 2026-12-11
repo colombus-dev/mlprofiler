@@ -54,22 +54,27 @@ async def _profile_notebook(
     profiler = get_profiler(source_code, taxonomy, profiler_name)
     results = await profiler.profile_multiple_subgraphs(subgraphs)
 
-    source: list[dict] = []
+    code_elements: list[dict] = []
     for subgraph, profiler_result in zip(subgraphs, results):
-        element = {
-            "id": subgraph.id,
-            "algoFamily": None,
-            "algoName": None,
+        annotations = {
+            "step": profiler_result.step,
             "library": subgraph.library,
             "function": subgraph.function,
-            "tasks": [{"name": subgraph.source, "tasks": []}],
-            "metadata": {"perplexity": profiler_result.perplexity},
         }
-        if source and source[-1]["name"] == profiler_result.step:
-            source[-1]["tasks"].append(element)
-        else:
-            step = {"name": profiler_result.step, "tasks": [element], "outputs_ids": []}
-            source.append(step)
+        code_elements.append(
+            {
+                "start_line": subgraph.line.start,
+                "start_col": subgraph.cursor.start,
+                "end_line": subgraph.line.end,
+                "end_col": subgraph.cursor.end,
+                "code": subgraph.source,
+                "annotations": [
+                    {"key": key, "value": value}
+                    for key, value in annotations.items()
+                    if value is not None
+                ],
+            }
+        )
     return {
         "name": notebook_file.filename,
         "metadata": {
@@ -80,8 +85,7 @@ async def _profile_notebook(
             "profiler": profiler_name,
             "parser": parser_name.value,
         },
-        "source": source,
-        "outputs": {},
+        "code_elements": code_elements,
     }
 
 
