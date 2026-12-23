@@ -7,7 +7,6 @@ services:
       wud.watch.digest: "true"
       wud.trigger.exclude: "${MLPROFILER_TAG:+docker.auto}"
     environment:
-      VESPUCCI_PARSER_API_URL_PREFIX: http://vespucci_parser_api:1701
       VLLM_FORCE: "${VLLM_FORCE:-0}"
       LLM_INFERENCE_API_URL: "${LLM_INFERENCE_API_URL:-}"
       vLLM_INFERENCE_API_URL_PREFIX: "${vLLM_INFERENCE_API_URL_PREFIX:-}"
@@ -24,16 +23,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 20s
-    networks:
-      - colombus-net
-    depends_on:
-      - vespucci_parser_api
-
-  vespucci_parser_api:
-    image: ghcr.io/mlprofile/fast-parsing-service:v0.1.1
-    working_dir: /opt/pharo
-    command: ["--headless", "Pharo.image", "eval", "--no-quit", "Server start"]
-    restart: unless-stopped
     networks:
       - colombus-net
 
